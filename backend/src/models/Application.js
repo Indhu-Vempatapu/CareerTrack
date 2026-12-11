@@ -31,7 +31,21 @@ const applicationSchema = new mongoose.Schema({
 
     jobLink: {
         type: String,
-        trim: true
+        trim: true,
+        validate: {
+            validator: function(value) {
+                if (!value) {
+                    return true;
+                }
+                try {
+                    const url = new URL(value);
+                    return url.protocol === 'http:' || url.protocol === 'https:';
+                } catch {
+                    return false;
+                }
+            },
+            message: 'Please enter a valid HTTP or HTTPS URL'
+        }
     },
 
     status: {

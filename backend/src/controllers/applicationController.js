@@ -7,10 +7,16 @@ const createApplication = async (req, res) => {
         const savedApplication = await newApplication.save();
 
         res.status(201).json({
-            message: 'Application created scuccessfully',
+            message: 'Application created successfully',
             application: savedApplication
         });
     } catch (error) {
+        if (error.name === 'ValidationError') {
+            return res.status(400).json({
+                message: 'Validation failed',
+                errors: Object.values(error.errors).map(err => err.message)
+            });
+        }
         res.status(500).json({
             message: 'Failed to create application',
             error: error.message
@@ -46,6 +52,11 @@ const getApplicationById = async (req, res) => {
             application: application
         });
     } catch (error) {
+        if (error.name === 'CastError'){
+            return res.status(400).json({
+                message: 'Invalid application ID'
+            });
+        }
         res.status(500).json({
             message: 'Failed to fetch application',
             error: error.message
@@ -55,9 +66,23 @@ const getApplicationById = async (req, res) => {
 
 const updateApplication = async (req, res) => {
     try {
+        const allowedFields =[
+            'companyName', 'jobRole', 'location', 'jobType', 'appliedDate', 'jobLink', 'status', 'notes'
+        ];
+        const updateData = {};
+        allowedFields.forEach(field => {
+            if (req.body[field] !== undefined){
+                updateData[field] = req.body[field];
+            }
+        });
+        if (Object.keys(updateData).length === 0){
+            return res.status(400).json({
+                message: 'No valid fields provided for update'
+            });
+        }
         const updatedApplication = await Application.findByIdAndUpdate(
             req.params.id,
-            req.body,
+            updateData,
             {
                 new: true,
                 runValidators: true
@@ -74,6 +99,17 @@ const updateApplication = async (req, res) => {
             application: updatedApplication
         });
     } catch (error) {
+        if (error.name === 'CastError'){
+            return res.status(400).json({
+                message: 'Invalid application ID'
+            });
+        }
+        if (error.name === 'ValidationError'){
+            return res.status(400).json({
+                message: 'Validation failed',
+                errors: Object.values(error.errors).map(err => err.message)
+            });
+        }
         res.status(500).json({
             message: 'Failed to update application',
             error: error.message
@@ -84,7 +120,7 @@ const updateApplication = async (req, res) => {
 const deleteApplication = async (req, res) => {
     try {
         const deletedApplication = await Application.findByIdAndDelete(req.params.id);
-        if (!deleteApplication) {
+        if (!deletedApplication) {
             return res.status(404).json({
                 message: 'Application not found'
             });
@@ -94,6 +130,11 @@ const deleteApplication = async (req, res) => {
             application: deletedApplication
         });
     } catch (error) {
+        if (error.name === 'CastError'){
+            return res.status(400).json({
+                message: 'Invalid application ID'
+            });
+        }
         res.status(500).json({
             message: 'Failed to delete application',
             error: error.message

@@ -45,7 +45,7 @@ CareerTrack is a full-stack MERN application that helps users organize and track
 ![CareerTrack Applications](screenshots/applications.png)
 
 ### Add Application
-![Add Application Form](screenshots/add-application.png)
+![Application Form](screenshots/application-form.png)
 
 ## Project Structure
 
